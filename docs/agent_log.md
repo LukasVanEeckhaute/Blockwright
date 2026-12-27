@@ -52,3 +52,14 @@ it misses details that are only in the code which it doesn't see.
 - **Fix (docstring + system prompt):** the safe workspace is described
   in the docstrings and as a fact about the world in the system prompt.
 - **Result:** Swapping succeeded
+
+### 4. Updated docstring
+- **Task:** Build a pyramid: red and blue next to eachother with green resting
+  on top of both, the opening between red and blue can't be wider than 2cm
+- **What went wrong:** The agent put the blue cube next to the red one in
+  the y-direction and when the gripper released, it tilted the red cube
+- **Cause:** The fingers open in the y-direction
+- **Fix (docstring):** I mentioned explicitly that the fingers open in the
+  y-direction in the docstring of `place_at` so that objects can only be put
+  next to eachother in the x-direction.
+- **Result:** Pyramid succeeded

@@ -56,7 +56,7 @@ Requires [uv](https://docs.astral.sh/uv/), a C++ compiler (for PyBullet) and an 
 
 ```bash
 git clone https://github.com/LukasVanEeckhaute/mini-vesper.git
-cd mini-vesper
+cd blockwright
 uv sync
 cp .env.example .env   # then put your API key in .env
 uv run blockwright "Stack the blue cube on the red cube."

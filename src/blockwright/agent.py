@@ -42,7 +42,7 @@ def describe_api(cls):
 def describe_scene(robot):
     """Returns a text describing the current state of the scene, meant for an LLM."""
     lines = ["Objects (center position in meters):"]
-    for name, obj_id in robot.objects.items():
+    for name, _ in robot.objects.items():
         x,y,z = robot.get_position(name)
         object_bottom, object_top = p.getAABB(robot.objects[name])
         size = [object_top[i] - object_bottom[i] for i in range(3)]

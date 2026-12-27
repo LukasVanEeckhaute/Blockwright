@@ -268,7 +268,8 @@ class Robot:
         the floor zo z=0).
         After releasing the object, the gripper is moved to 10 cm above the ground.
         Raises ValueError if target coordinates are closer than 0.3 m or further than
-        0.7 m  from base and if x < 0.1.
+        0.7 m  from base and if x < 0.1. The gripper fingers open in the y-direction.
+        So only put an object next to another in the x-direction.
 
         Raises RuntimeError if something goes wrong.
         """
