@@ -1,5 +1,9 @@
+import math
+import random
 import pybullet as p
 import pybullet_data
+
+WORLD_OBJECTS = ["blue_cube", "red_cube", "green_cube", "purple_cube"]
 
 HOME = [0, -0.785, 0, -2.356, 0, 1.571, 0.785]
 
@@ -7,7 +11,7 @@ ARM_JOINTS = [0,1,2,3,4,5,6]
 FINGER_JOINTS = [9,10]
 TARGET_HAND = 11
 
-def create_world(gui=True):
+def create_world(gui=True, seed=None):
     """Starts pybullet and loads the robot map and two cube objects.
 
     Returns (robot, objects) where objects is a dictionary with name and id.
@@ -20,12 +24,11 @@ def create_world(gui=True):
     robot = p.loadURDF("franka_panda/panda.urdf", useFixedBase=True)
     for i, angle in enumerate(HOME):
         p.resetJointState(robot, i, angle)
-    objects = {
-    "red_cube" : p.loadURDF("cube_small.urdf", [0.5,0.1,0.025]),
-    "blue_cube" : p.loadURDF("cube_small.urdf", [0.3,-0.4,0.025]),
-    "purple_cube" : p.loadURDF("cube_small.urdf", [0.1,0.6,0.025]),
-    "green_cube" : p.loadURDF("cube_small.urdf", [0.1,0.5,0.025]),
-    }   
+    positions = random_positions(seed)
+    objects = {}
+    for name in WORLD_OBJECTS:
+        objects[name] = p.loadURDF("cube_small.urdf", positions[name])
+    
     p.changeVisualShape(objects["red_cube"], -1, rgbaColor=[1, 0, 0, 1])
     p.changeVisualShape(objects["blue_cube"], -1, rgbaColor=[0, 0, 1, 1])
     p.changeVisualShape(objects["purple_cube"], -1, rgbaColor=[0.5, 0, 0.5, 1])
@@ -34,6 +37,21 @@ def create_world(gui=True):
         p.changeDynamics(objects[object_name], -1, lateralFriction=1.0)
 
     return robot, objects
+
+def random_positions(seed, min_distance=0.1):
+    rng = random.Random(seed)
+    positions = {}
+    for name in WORLD_OBJECTS:
+        while True:
+            x = rng.uniform(0.1, 0.65)
+            y = rng.uniform(-0.65, 0.65)
+            workspace_check = 0.35 <= math.hypot(x,y) <= 0.65
+            far_enough = all(math.dist([x, y], other[:2]) >= min_distance for other in positions.values())
+            if workspace_check and far_enough:
+                positions[name] = [x, y, 0.025]
+                break
+    return positions
+
 
 def is_on(objects, object_name1, object_name2, z_tolerance=0.005, tangent_tolerance=0.02):
     """Returns True if object1 is situated on top of object 2, else False"""

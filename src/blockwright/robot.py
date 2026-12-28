@@ -51,7 +51,7 @@ class Robot:
         pos, _ = p.getBasePositionAndOrientation(self.objects[object_name])
         return list(pos)
 
-    def move_to(self, coordinates, L=0.01, timeout=3.0, tolerance=0.005):
+    def move_to(self, coordinates, L=0.005, timeout=3.0, tolerance=0.005):
         """Moves the gripper of the robot so that the coordinates of the point
         in between the fingers matches the coordinates given in a list [x,y,z] 
         in meters. It does this by moving in an arc around the base of the robot.
@@ -90,7 +90,8 @@ class Robot:
 
     def go_home(self, timeout=3.0, tolerance=0.005):
         """Moves the robot with all its joints to the HOME position, this is 
-        a neutral position above the table. This cannot be used when the gripper is holding an object!
+        a neutral position above the table. This cannot be used when the gripper is holding an object
+        or just released an object!
 
         Returns True if succeeded, else False
         """
@@ -163,7 +164,7 @@ class Robot:
         to 10 cm above the object again. (If an object is already being held
         -> Exception)
 
-        Raises RuntimeError if something goes wrong.
+        Raises RuntimeError if something goes wrong. Returns True if succeeded.
         """
 
         if self.gripper_object is not None:
@@ -203,6 +204,7 @@ class Robot:
             self.gripper_object = None
             raise RuntimeError("Object hasn't been lifted")
 
+        return True
         
 
     def place_on(self, object_name):
@@ -211,7 +213,7 @@ class Robot:
         object_name. After doing so the gripper is raised 10 cm above the 
         object which it just released. 
 
-        Raises RuntimeError if something goes wrong
+        Raises RuntimeError if something goes wrong. Returns True if succeeded
         """
         if self.gripper_object is None:
             raise Exception("Gripper is holding no object")
@@ -262,19 +264,23 @@ class Robot:
 
         self.gripper_object = None
 
+        return True
+
     def place_at(self, coordinates):
         """Places the object which is being held by the gripper (if no
-        object is being held -> exception error) at the given coordinates (z is on 
-        the floor zo z=0).
+        object is being held -> exception error) at the given coordinates (z is the
+        height of the surface where you but the object on).
         After releasing the object, the gripper is moved to 10 cm above the ground.
         Raises ValueError if target coordinates are closer than 0.3 m or further than
         0.7 m  from base and if x < 0.1. The gripper fingers open in the y-direction.
         So only put an object next to another in the x-direction.
 
-        Raises RuntimeError if something goes wrong.
+        Raises RuntimeError if something goes wrong. Returns True if succeeded.
         """
         if self.gripper_object is None:
             raise Exception("Gripper is holding no object")
+
+        gripper_object = self.gripper_object
 
         initial_movement = self.move_to(list(np.array(coordinates) + np.array([0,0,0.1])))
         if not initial_movement:
@@ -305,8 +311,18 @@ class Robot:
         final_move = self.move_to(list(np.array(coordinates) + np.array([0,0,0.1])))
         if not final_move:
             raise RuntimeError(f"Failed to move away from the dropped object at {coordinates}")
+
+        self.wait(0.5)
         
+        object_coords = self.get_position(gripper_object)
         self.gripper_object = None
+        
+        distance = math.dist([object_coords[0], object_coords[1]], [coordinates[0],coordinates[1]])
+        if distance > 0.01:
+            raise RuntimeError("The object was not placed at the correct coordinates")
+        
+
+        return True
 
 
     #------------------Help functions------------------

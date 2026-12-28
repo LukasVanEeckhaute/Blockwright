@@ -63,3 +63,34 @@ it misses details that are only in the code which it doesn't see.
   y-direction in the docstring of `place_at` so that objects can only be put
   next to eachother in the x-direction.
 - **Result:** Pyramid succeeded
+
+### 5. `pick`, `place_on` and `place_at` return True when succeeded
+- **Task:** Build a pyramid: red and blue next to eachother with green resting
+  on top of both, the opening between red and blue can't be wider than 2cm
+- **What went wrong:** In 10 attempts, 1 failed because the agent executed the 
+  check if not `robot.pick(...)`. But `pick` returns nothing, it only raises a
+  RuntimeError when something goes wrong.
+- **Fix (API):** I let `pick`, `place_on` and `place_at` return True if they 
+  succeeded. (I could also just update the docstring and specifically say that
+  these tools return nothing but I don't because the agent could still make the
+  same mistake, now it can't)
+- **Result:** Pyramid succeeded 10 out of 10 times
+
+### 6. Smaller steps in `move_to`, found with random start positions
+- **Task:** All 7 benchmark tasks, 2 runs each, with random start positions
+  instead of fixed ones
+- **What went wrong:** 4 of the 14 runs failed, while 69 of the 70 runs with
+  fixed start positions had succeeded. In 3 of the 4 failed runs (swap, line
+  and square) the code of the agent was correct, but a cube ended up 5 to 7 cm
+  away from its target.
+- **Cause:** The cube slipped out of the gripper while it was being moved.
+  `place_at` didn't notice this and raised no error, so the feedback loop
+  couldn't help. The fixed start positions never showed this problem.
+- **Tried, did not help:** a higher grip force (still 7 lost) and a lower joint
+  velocity (87 lost)
+- **Fix (tool):** `move_to` now uses steps of 5 mm instead of 1 cm.
+- **Fix (tool):** `place_at` checks at the end that the object is within 1 cm of
+  the target, and raises a RuntimeError if it isn't.
+- **Result:** Replaying the same 14 programs gave 13 successes. The last failure
+  (pyramid) was a real mistake of the agent: it released the green cube 2.5 cm
+  too high with `move_to` and `open_gripper` instead of using `place_at`.

@@ -50,6 +50,14 @@ flowchart LR
 4. **Run the code.** The code is extracted from the answer and run with only a `robot` object available. Errors are caught.
 5. **Try again after an error.** The error and the new scene are added to the conversation, and the LLM writes code that finishes the task from there. This repeats until the code runs without errors or the maximum number of tries is reached.
 
+## Results
+
+`claude-haiku-5-5` completed **343 of 350 runs (98.0%)**: 7 tasks, each in 50 scenes with
+random start positions. 339 runs succeeded on the first try, and the feedback loop rescued 4 more.
+
+5 of the 7 failures raised no error, so the agent never knew it had to try again.
+See the [full results](docs/benchmark.md) for every failure and its cause.
+
 ## Quickstart
 
 Requires [uv](https://docs.astral.sh/uv/), a C++ compiler (for PyBullet) and an [Anthropic API key](https://platform.claude.com/). Tested on Linux (WSL Ubuntu).
@@ -94,18 +102,7 @@ The LLM can only use these methods of `robot`:
 
 ## Design decisions
 
-Making the robot reliable took most of the work. The main decisions:
-
-- **Moves follow an arc around the base.** A straight line between two points on opposite sides of the robot passes too close to its base, where the arm cannot reach. `move_to` interpolates the angle around the base, the distance to the base and the height together, through small waypoints.
-- **A safe workspace.** The arm is only reliable in front of itself, at 0.3–0.7 m from the base. Close to the base and directly behind it, inverse kinematics picks awkward poses and the arm moves jerkily. `move_to` refuses targets outside this zone, with an error that explains which spots are allowed.
-- **Measure before placing.** A cube never sits exactly in the middle of the gripper. Before putting it down, the robot measures where the held cube really is and corrects its target, so cubes land within about a millimetre.
-- **Coupled fingers.** A gear constraint makes both fingers move as mirror images, like on the real Panda gripper, so they don't push the cube aside when they open.
-- **Iterative inverse kinematics.** The joint angles are recomputed while the arm moves, because a single IK solution is not always accurate.
-- **Checks after every step.** `pick` checks that the object was really lifted, `place_on` checks that it ended up on the target, and `pick` refuses to start while the gripper is already holding something.
-- **Errors instead of return values.** A failed `pick`, `place_on` or `place_at` raises an error, so the code always stops at the step that failed, even if the LLM forgot to check it.
-- **Retry from the current scene.** The simulation is not reset after an error. The agent sees its earlier attempts, the errors and the new scene, and continues from there.
-
-Every change made to stop the agent from making mistakes, with the cause and the result, is logged in [Agent_Log](docs/agent_log.md).
+Making the robot reliable took most of the work. The main decisions and changes in chronological order can be found in [Agent_Log](docs/agent_log.md)
 
 ## Project structure
 
