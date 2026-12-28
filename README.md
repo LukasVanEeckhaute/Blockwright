@@ -53,7 +53,7 @@ flowchart LR
 ## Results
 
 `claude-haiku-5-5` completed **343 of 350 runs (98.0%)**: 7 tasks, each in 50 scenes with
-random start positions. 339 runs succeeded on the first try, and the feedback loop rescued 4 more.
+random start positions. 339 runs succeeded on the first try and the feedback loop rescued 4 more.
 
 5 of the 7 failures raised no error, so the agent never knew it had to try again.
 See the [full results](docs/benchmark.md) for every failure and its cause.
@@ -121,8 +121,8 @@ docs/             # agent log and images
 - [x] Phase 1: a reliable robot API (pick, place, arc-shaped moves, safe workspace)
 - [x] Phase 2: the LLM writes code for a task, and the code runs in simulation
 - [x] Phase 3: a feedback loop, where the agent reads errors and the new scene and tries again
-- [ ] Phase 4: a benchmark of tasks, comparing models, prompts and API levels
-- [ ] Later: perceive the scene with a simulated camera instead of reading exact positions
+- [x] Phase 4: a benchmark of tasks with exact positions from the simulation
+- [ ] Phase 5: perceive the scene with a simulated camera instead of reading exact positions and benchmark the same tasks
 
 ## Limitations
 
